@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take-Home — Etsy fee calculator for Chrome</title>
+<meta name="description" content="A free Chrome popup that shows your Etsy take-home: listing, transaction, payment processing and Offsite Ads fees, shipping, item cost, profit and margin. Or set a profit target and get the price to list at.">
+<link rel="icon" href="icon128.png">
+<style>
+  :root {
+    --ink: #1c1f26; --muted: #5d646f; --line: #eadfd2; --bg: #fdf8f3;
+    --accent: #e85d13; --accent-dark: #c94c08; --card: #fff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55; font-size: 17px;
+  }
+  a { color: var(--accent-dark); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+  header { padding: 26px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  nav a { margin-left: 18px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 44px 0 30px; }
+  h1 { font-size: 50px; line-height: 1.06; letter-spacing: -.03em; margin: 0 0 18px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 20px; color: var(--muted); margin: 0 0 26px; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none;
+         font-weight: 700; padding: 13px 22px; border-radius: 11px; box-shadow: 0 8px 20px rgba(200,80,10,.22); }
+  .cta:hover { background: var(--accent-dark); }
+  .cta.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 600; }
+  .cta.secondary:hover { border-color: #d9cbbb; }
+  .note { font-size: 14px; color: #8b8f97; margin-top: 14px; }
+  .shot { width: 100%; max-width: 380px; border-radius: 16px; border: 1px solid #f0e2d6;
+          box-shadow: 0 22px 50px rgba(120,62,22,.18); display: block; margin-left: auto; }
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 26px; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .shots img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #8b8f97; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); color: #8b8f97; font-size: 14px; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; }
+    .shot { margin: 0 auto; }
+    h1 { font-size: 38px; }
+    .grid, .shots { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="icon128.png" alt=""> Take-Home</div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#fees">Fees</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Know your <em>take&#8209;home</em><br>before you list.</h1>
+      <p class="lede">A free Chrome popup for Etsy sellers. Type your price and see every fee, your shipping and item cost, the profit that is left — and the margin. No sales estimates, no keyword guesses.</p>
+      <a class="cta" href="#install">Get the extension</a>
+      <a class="cta secondary" href="#how" style="margin-left:10px">See how it works</a>
+      <p class="note">No account, no sign-up, no permissions requested. Your numbers stay in your browser.</p>
+    </div>
+    <div>
+      <img class="shot" src="screenshot-1.png" alt="The Take-Home popup showing a $24.00 listing that keeps $24.89">
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>Two directions, one popup</h2>
+    <p class="sub">Pricing a new listing, or checking whether a sale is worth running — the same fee math, from either end.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>I have a price</h3>
+        <p>Enter the listing price, discount, shipping charged to the buyer, what shipping costs you and the item cost. You get the take-home, profit and margin.</p>
+      </div>
+      <div class="card">
+        <h3>I want a profit</h3>
+        <p>Name the amount you want to keep per order. The calculator solves the lowest price to list at, and offers the next .99 above it.</p>
+      </div>
+      <div class="card">
+        <h3>Line-by-line fees</h3>
+        <p>Listing, 6.5% transaction, payment processing, Offsite Ads, regulatory and VAT lines are shown separately, with the rates Etsy publishes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it looks like</h2>
+    <div class="shots">
+      <img src="screenshot-1.png" alt="Take-home for a $24 listing">
+      <img src="screenshot-2.png" alt="Offsite Ads and discount breakdown">
+      <img src="screenshot-3.png" alt="Target profit and the price to list at">
+    </div>
+  </section>
+
+  <section id="fees">
+    <h2>The rates behind the numbers</h2>
+    <p class="sub">Etsy's published fees, checked 17 December 2026. Etsy can change them — confirm in your own Payment account.</p>
+    <table>
+      <thead><tr><th>Fee</th><th>Rate</th></tr></thead>
+      <tbody>
+        <tr><td>Listing</td><td>$0.20 per listing</td></tr>
+        <tr><td>Transaction</td><td>6.5% of item + shipping + gift wrap</td></tr>
+        <tr><td>Offsite Ads</td><td>15% (12% at $10,000+), max $100 per order</td></tr>
+        <tr><td>Payment processing (US)</td><td>3% + $0.25</td></tr>
+        <tr><td>Payment processing (UK)</td><td>4% + £0.20</td></tr>
+        <tr><td>Payment processing (euro area)</td><td>4% + €0.30</td></tr>
+        <tr><td>Payment processing (South Korea)</td><td>6.5% + $0.30</td></tr>
+        <tr><td>Currency conversion</td><td>2.5% when currencies differ</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">The extension carries presets for the US, UK, euro-area countries, Canada, Australia, New Zealand and Singapore, and every rate stays editable. Sources: <a href="https://help.etsy.com/hc/en-us/articles/115014483627" rel="noopener">Etsy seller fees</a>, <a href="https://help.etsy.com/hc/en-us/articles/115015628847" rel="noopener">payment processing fees</a>, <a href="https://help.etsy.com/hc/en-us/articles/360000338367" rel="noopener">Offsite Ads</a>.</p>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">Take-Home is in review on the Chrome Web Store. This page will carry the install link as soon as the listing is live.</p>
+    <p class="muted">Until then, the extension runs entirely inside its popup: no account, no permissions, and no network calls. Questions: <a href="mailto:ozmaj@naver.com">ozmaj@naver.com</a>.</p>
+  </section>
+
+  <footer>
+    <p>Take-Home is an independent tool. It is not affiliated with, endorsed by, or sponsored by Etsy, Inc. “Etsy” is a trademark of Etsy, Inc., used here only to describe what the calculator works with.</p>
+    <p>Contact: <a href="mailto:ozmaj@naver.com">ozmaj@naver.com</a> · <a href="privacy.html">Privacy policy</a></p>
+  </footer>
+</div>
+</body>
+</html>
